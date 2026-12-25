@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FITNESS</title>
+<style>
+body{background:#101820;color:white;font-family:Arial;padding:15px}
+h1{text-align:center;color:#39e75f}
+.card{background:#202d38;padding:15px;margin:12px 0;border-radius:12px}
+button{background:#39e75f;color:#101820;border:0;padding:12px;border-radius:8px;margin:5px}
+input{padding:10px;border-radius:6px}
+</style>
+</head>
+<body>
+<h1>FITNESS 💪</h1>
+<p align="center">შენი ვარჯიშების აპლიკაცია</p>
+
+<div class="card">
+<h3>ვარჯიშები</h3>
+<div id="list"></div>
+<input id="newExercise" placeholder="ახალი ვარჯიში">
+<button onclick="add()">დამატება</button>
+</div>
+
+<div class="card">
+<h3>ჩემი გეგმა</h3>
+<div id="plan"></div>
+</div>
+
+<div class="card">
+<h3>შესრულებული ვარჯიშები ✓</h3>
+<div id="finished"></div>
+</div>
+
+<script>
+let exercises=["აზიდვები","ჩაჯდომები","პლანკა","მუცლის ვარჯიში","სიარული","გაწელვები","ფეხის აწევა","კედელთან აზიდვები"];
+let plan=[];
+let finished=[];
+
+function render(){
+list.innerHTML=exercises.map((e,i)=>`<p><label><input type="checkbox" onchange="selectExercise(${i},this.checked)"> ${e}</label></p>`).join("");
+plan.innerHTML=plan.map((e,i)=>`<p>${e} <button onclick="complete(${i})">✓</button><button onclick="removeItem(${i})">წაშლა</button></p>`).join("");
+document.getElementById("finished").innerHTML=finished.map(e=>`<p>✓ ${e}</p>`).join("");
+}
+function selectExercise(i,c){
+if(c&&!plan.includes(exercises[i]))plan.push(exercises[i]);
+if(!c)plan=plan.filter(e=>e!==exercises[i]);
+render();
+}
+function add(){
+let e=newExercise.value.trim();
+if(e){exercises.push(e);newExercise.value="";render();}
+}
+function complete(i){
+finished.push(plan[i]);plan.splice(i,1);render();
+}
+function removeItem(i){plan.splice(i,1);render();}
+render();
+</script>
+</body>
+</html>
