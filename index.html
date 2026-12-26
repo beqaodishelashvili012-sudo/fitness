@@ -2,62 +2,379 @@
 <!DOCTYPE html>
 <html lang="ka">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FITNESS</title>
-<style>
-body{background:#101820;color:white;font-family:Arial;padding:15px}
-h1{text-align:center;color:#39e75f}
-.card{background:#202d38;padding:15px;margin:12px 0;border-radius:12px}
-button{background:#39e75f;color:#101820;border:0;padding:12px;border-radius:8px;margin:5px}
-input{padding:10px;border-radius:6px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101820">
+  <title>FITNESS — ვარჯიშის გეგმა</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, "Noto Sans Georgian", Arial, sans-serif;
+      background: #101820;
+      color: #f4f7f5;
+      font-synthesis: none;
+      --muted: #9eaaa8;
+      --panel: #19252d;
+      --panel-raised: #202f38;
+      --line: #30414a;
+      --green: #39e75f;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .page { width: min(1100px, 100% - 32px); margin: 0 auto; padding: 34px 0 56px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 14px; background: var(--green); color: #101820; font-size: 23px; }
+    .brand-name { margin: 0; font-size: 19px; letter-spacing: .12em; }
+    .brand-caption { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .local-badge { padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; }
+    .hero { margin-bottom: 24px; }
+    .eyebrow { margin: 0 0 8px; color: var(--green); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(28px, 5vw, 42px); letter-spacing: -.04em; }
+    .intro { max-width: 620px; margin: 10px 0 0; color: var(--muted); line-height: 1.6; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .stat { padding: 17px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .stat-value { display: block; margin-bottom: 5px; font-size: 25px; font-weight: 750; }
+    .stat-label { color: var(--muted); font-size: 13px; }
+    .layout { display: grid; grid-template-columns: minmax(260px, .8fr) minmax(0, 1.7fr); align-items: start; gap: 18px; }
+    .panel { min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+    .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    h2 { margin: 0; font-size: 18px; }
+    .panel-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .exercise-list { display: grid; gap: 8px; max-height: 390px; overflow-y: auto; margin: 0 0 16px; padding: 0 3px 0 0; list-style: none; }
+    .exercise-option { display: flex; align-items: center; gap: 11px; min-height: 46px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: #162129; cursor: pointer; }
+    .exercise-option:has(input:checked) { border-color: #338c4a; background: #1b3028; }
+    input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--green); flex: 0 0 auto; }
+    .exercise-name { overflow-wrap: anywhere; }
+    .add-form { display: flex; gap: 8px; }
+    .text-input, .target-input, .day-select { min-width: 0; padding: 10px 11px; border: 1px solid var(--line); border-radius: 9px; outline: none; background: #111b22; color: #f4f7f5; }
+    .text-input:focus, .target-input:focus, .day-select:focus { border-color: var(--green); box-shadow: 0 0 0 3px #39e75f24; }
+    .text-input { width: 100%; }
+    .button { min-height: 42px; padding: 10px 14px; border: 0; border-radius: 9px; background: var(--green); color: #102017; font-weight: 700; white-space: nowrap; }
+    .button:hover { background: #58f477; }
+    .button-quiet { min-height: 36px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); }
+    .button-quiet:hover { border-color: #789087; color: #fff; }
+    .schedule-panel { padding: 20px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 10px 9px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+    td { padding: 11px 9px; border-bottom: 1px solid #283740; vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .exercise-cell { min-width: 130px; font-weight: 600; overflow-wrap: anywhere; }
+    .day-select { width: 116px; padding: 8px; }
+    .target-input { width: 150px; padding: 8px; }
+    .complete-cell { text-align: center; }
+    .row-done .exercise-cell { color: var(--muted); text-decoration: line-through; }
+    .remove-button { border: 0; background: none; color: #aab6b3; font-size: 18px; line-height: 1; }
+    .remove-button:hover { color: #ff8888; }
+    .empty-state { padding: 30px 12px; color: var(--muted); text-align: center; line-height: 1.6; }
+    .history { margin-top: 18px; }
+    .history-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 13px 0 0; padding: 0; list-style: none; }
+    .history-item { padding: 7px 10px; border: 1px solid #2b5438; border-radius: 999px; background: #192c22; color: #b9ecc4; font-size: 12px; }
+    .history-empty { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 24px, 600px); padding-top: 22px; }
+      .layout { grid-template-columns: 1fr; }
+      .exercise-list { max-height: 270px; }
+      .stats { gap: 8px; }
+      .stat { padding: 13px 11px; }
+      .stat-value { font-size: 22px; }
+      .stat-label { font-size: 11px; }
+    }
+    @media (max-width: 480px) {
+      .local-badge { display: none; }
+      .panel, .schedule-panel { padding: 16px 13px; }
+      .add-form { flex-direction: column; }
+      .add-form .button { width: 100%; }
+      .table-wrap { overflow: visible; }
+      table, tbody, tr, td { display: block; width: 100%; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+      tbody { display: grid; gap: 10px; }
+      tbody tr { position: relative; padding: 11px 36px 10px 11px; border: 1px solid var(--line); border-radius: 11px; background: #162129; }
+      td { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border: 0; }
+      td::before { color: var(--muted); font-size: 12px; content: attr(data-label); }
+      td.exercise-cell { display: block; padding-top: 2px; font-size: 15px; }
+      td.exercise-cell::before { display: none; }
+      td.remove-cell { position: absolute; top: 5px; right: 5px; width: auto; }
+      .target-input { width: min(180px, 65%); }
+      .day-select { width: min(150px, 65%); }
+      .complete-cell { justify-content: flex-start; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .button, .button-quiet, .exercise-option { transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+    }
+  </style>
 </head>
 <body>
-<h1>FITNESS 💪</h1>
-<p align="center">შენი ვარჯიშების აპლიკაცია</p>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">💪</div>
+        <div>
+          <p class="brand-name">FITNESS</p>
+          <p class="brand-caption">შენი ვარჯიშის სივრცე</p>
+        </div>
+      </div>
+      <span class="local-badge">შენახულია ამ მოწყობილობაზე</span>
+    </header>
 
-<div class="card">
-<h3>ვარჯიშები</h3>
-<div id="list"></div>
-<input id="newExercise" placeholder="ახალი ვარჯიში">
-<button onclick="add()">დამატება</button>
-</div>
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">შენი გეგმა, შენი ტემპი</p>
+      <h1 id="page-title">ივარჯიშე მიზანმიმართულად</h1>
+      <p class="intro">აირჩიე რამდენი ვარჯიშიც გინდა, გადაანაწილე კვირის დღეებზე და მონიშნე შესრულებული სავარჯიშოები.</p>
+    </section>
 
-<div class="card">
-<h3>ჩემი გეგმა</h3>
-<div id="plan"></div>
-</div>
+    <section class="stats" aria-label="ვარჯიშის სტატისტიკა">
+      <div class="stat"><span class="stat-value" id="planned-count">0</span><span class="stat-label">გეგმაში</span></div>
+      <div class="stat"><span class="stat-value" id="completed-count">0</span><span class="stat-label">შესრულებული</span></div>
+      <div class="stat"><span class="stat-value" id="progress-value">0%</span><span class="stat-label">პროგრესი</span></div>
+    </section>
 
-<div class="card">
-<h3>შესრულებული ვარჯიშები ✓</h3>
-<div id="finished"></div>
-</div>
+    <div class="layout">
+      <section class="panel" aria-labelledby="exercises-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="exercises-title">ვარჯიშების სია</h2>
+            <p class="panel-note">მონიშნე ვარჯიში გეგმაში დასამატებლად.</p>
+          </div>
+        </div>
+        <ul class="exercise-list" id="exercise-list"></ul>
+        <form class="add-form" id="add-form">
+          <label class="visually-hidden" for="new-exercise">ახალი ვარჯიშის სახელი</label>
+          <input class="text-input" id="new-exercise" type="text" maxlength="80" placeholder="მაგ: ველოსიპედი" autocomplete="off" required>
+          <button class="button" type="submit">+ დამატება</button>
+        </form>
+      </section>
 
-<script>
-let exercises=["აზიდვები","ჩაჯდომები","პლანკა","მუცლის ვარჯიში","სიარული","გაწელვები","ფეხის აწევა","კედელთან აზიდვები"];
-let plan=[];
-let finished=[];
+      <section class="panel schedule-panel" aria-labelledby="schedule-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="schedule-title">კვირის განრიგი</h2>
+            <p class="panel-note">შეცვალე დღე ან სამიზნე და მონიშნე შესრულებული ვარჯიში.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">ვარჯიში</th><th scope="col">დღე</th><th scope="col">სამიზნე</th><th scope="col">შესრულდა</th><th scope="col"><span class="visually-hidden">მოქმედება</span></th></tr>
+            </thead>
+            <tbody id="schedule-body"></tbody>
+          </table>
+          <div class="empty-state" id="empty-state">გეგმა ჯერ ცარიელია.<br>აირჩიე ვარჯიშების სიიდან ან დაამატე ახალი.</div>
+        </div>
+        <section class="history" aria-labelledby="history-title">
+          <h2 id="history-title">შესრულებული ვარჯიშები</h2>
+          <ul class="history-list" id="history-list"></ul>
+          <p class="history-empty" id="history-empty">შესრულებული ვარჯიშები აქ გამოჩნდება.</p>
+        </section>
+      </section>
+    </div>
+  </main>
 
-function render(){
-list.innerHTML=exercises.map((e,i)=>`<p><label><input type="checkbox" onchange="selectExercise(${i},this.checked)"> ${e}</label></p>`).join("");
-plan.innerHTML=plan.map((e,i)=>`<p>${e} <button onclick="complete(${i})">✓</button><button onclick="removeItem(${i})">წაშლა</button></p>`).join("");
-document.getElementById("finished").innerHTML=finished.map(e=>`<p>✓ ${e}</p>`).join("");
-}
-function selectExercise(i,c){
-if(c&&!plan.includes(exercises[i]))plan.push(exercises[i]);
-if(!c)plan=plan.filter(e=>e!==exercises[i]);
-render();
-}
-function add(){
-let e=newExercise.value.trim();
-if(e){exercises.push(e);newExercise.value="";render();}
-}
-function complete(i){
-finished.push(plan[i]);plan.splice(i,1);render();
-}
-function removeItem(i){plan.splice(i,1);render();}
-render();
-</script>
+  <script>
+    const STORAGE_KEY = "fitness-workout-planner-v1";
+    const DAYS = ["ორშაბათი", "სამშაბათი", "ოთხშაბათი", "ხუთშაბათი", "პარასკევი", "შაბათი", "კვირა"];
+    const DEFAULT_EXERCISES = ["აზიდვები", "ჩაჯდომები", "პლანკა", "მუცლის ვარჯიში", "სიარული", "გაწელვები", "ფეხის აწევა", "კედელთან აზიდვები"];
+    const createId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) {
+        return {
+          exercises: DEFAULT_EXERCISES.map((name) => ({ id: createId(), name })),
+          plan: []
+        };
+      }
+      try {
+        const parsed = JSON.parse(saved);
+        if (!parsed || !Array.isArray(parsed.exercises) || !Array.isArray(parsed.plan)) {
+          throw new TypeError("შენახული მონაცემების ფორმატი არასწორია.");
+        }
+        const exercises = parsed.exercises.filter((exercise) =>
+          exercise && typeof exercise.id === "string" && typeof exercise.name === "string"
+        );
+        const exerciseIds = new Set(exercises.map((exercise) => exercise.id));
+        const plan = parsed.plan.filter((item) =>
+          item && typeof item.id === "string" && exerciseIds.has(item.exerciseId) &&
+          typeof item.day === "string" && DAYS.includes(item.day) &&
+          typeof item.target === "string" && typeof item.done === "boolean"
+        );
+        return { exercises, plan };
+      } catch (error) {
+        if (error instanceof SyntaxError || error instanceof TypeError) {
+          throw new Error("შენახული გეგმის წაკითხვა ვერ მოხერხდა. მონაცემები არ შეცვლილა.", { cause: error });
+        }
+        throw error;
+      }
+    }
+
+    const state = loadState();
+    const exerciseList = document.getElementById("exercise-list");
+    const scheduleBody = document.getElementById("schedule-body");
+    const emptyState = document.getElementById("empty-state");
+    const historyList = document.getElementById("history-list");
+    const historyEmpty = document.getElementById("history-empty");
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function makeCell(label, className = "") {
+      const cell = document.createElement("td");
+      cell.dataset.label = label;
+      if (className) cell.className = className;
+      return cell;
+    }
+
+    function renderExercises() {
+      exerciseList.replaceChildren();
+      state.exercises.forEach((exercise) => {
+        const item = document.createElement("li");
+        const label = document.createElement("label");
+        label.className = "exercise-option";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = state.plan.some((planItem) => planItem.exerciseId === exercise.id);
+        checkbox.setAttribute("aria-label", `${exercise.name} — გეგმაში დამატება`);
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) {
+            state.plan.push({ id: createId(), exerciseId: exercise.id, day: DAYS[state.plan.length % DAYS.length], target: "3 სეტი × 12", done: false });
+          } else {
+            state.plan = state.plan.filter((planItem) => planItem.exerciseId !== exercise.id);
+          }
+          saveState();
+          render();
+        });
+        const name = document.createElement("span");
+        name.className = "exercise-name";
+        name.textContent = exercise.name;
+        label.append(checkbox, name);
+        item.append(label);
+        exerciseList.append(item);
+      });
+    }
+
+    function renderSchedule() {
+      scheduleBody.replaceChildren();
+      emptyState.hidden = state.plan.length > 0;
+      state.plan.forEach((planItem) => {
+        const exercise = state.exercises.find((item) => item.id === planItem.exerciseId);
+        if (!exercise) return;
+        const row = document.createElement("tr");
+        if (planItem.done) row.classList.add("row-done");
+
+        const nameCell = makeCell("ვარჯიში", "exercise-cell");
+        nameCell.textContent = exercise.name;
+
+        const dayCell = makeCell("დღე");
+        const daySelect = document.createElement("select");
+        daySelect.className = "day-select";
+        daySelect.setAttribute("aria-label", `${exercise.name} — ვარჯიშის დღე`);
+        DAYS.forEach((day) => {
+          const option = document.createElement("option");
+          option.value = day;
+          option.textContent = day;
+          option.selected = day === planItem.day;
+          daySelect.append(option);
+        });
+        daySelect.addEventListener("change", () => {
+          planItem.day = daySelect.value;
+          saveState();
+        });
+        dayCell.append(daySelect);
+
+        const targetCell = makeCell("სამიზნე");
+        const targetInput = document.createElement("input");
+        targetInput.className = "target-input";
+        targetInput.type = "text";
+        targetInput.maxLength = 60;
+        targetInput.value = planItem.target;
+        targetInput.setAttribute("aria-label", `${exercise.name} — სამიზნე`);
+        targetInput.addEventListener("change", () => {
+          planItem.target = targetInput.value.trim() || "3 სეტი × 12";
+          targetInput.value = planItem.target;
+          saveState();
+        });
+        targetCell.append(targetInput);
+
+        const completeCell = makeCell("შესრულდა", "complete-cell");
+        const doneCheckbox = document.createElement("input");
+        doneCheckbox.type = "checkbox";
+        doneCheckbox.checked = planItem.done;
+        doneCheckbox.setAttribute("aria-label", `${exercise.name} — შესრულებულად მონიშვნა`);
+        doneCheckbox.addEventListener("change", () => {
+          planItem.done = doneCheckbox.checked;
+          saveState();
+          render();
+        });
+        completeCell.append(doneCheckbox);
+
+        const removeCell = makeCell("", "remove-cell");
+        const removeButton = document.createElement("button");
+        removeButton.className = "remove-button";
+        removeButton.type = "button";
+        removeButton.textContent = "×";
+        removeButton.setAttribute("aria-label", `${exercise.name} — გეგმიდან წაშლა`);
+        removeButton.addEventListener("click", () => {
+          state.plan = state.plan.filter((item) => item.id !== planItem.id);
+          saveState();
+          render();
+        });
+        removeCell.append(removeButton);
+        row.append(nameCell, dayCell, targetCell, completeCell, removeCell);
+        scheduleBody.append(row);
+      });
+    }
+
+    function renderStatsAndHistory() {
+      const completed = state.plan.filter((item) => item.done);
+      document.getElementById("planned-count").textContent = String(state.plan.length);
+      document.getElementById("completed-count").textContent = String(completed.length);
+      document.getElementById("progress-value").textContent = state.plan.length
+        ? `${Math.round(completed.length / state.plan.length * 100)}%`
+        : "0%";
+      historyList.replaceChildren();
+      historyEmpty.hidden = completed.length > 0;
+      completed.forEach((planItem) => {
+        const exercise = state.exercises.find((item) => item.id === planItem.exerciseId);
+        if (!exercise) return;
+        const entry = document.createElement("li");
+        entry.className = "history-item";
+        entry.textContent = `${exercise.name} · ${planItem.day}`;
+        historyList.append(entry);
+      });
+    }
+
+    function render() {
+      renderExercises();
+      renderSchedule();
+      renderStatsAndHistory();
+    }
+
+    document.getElementById("add-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = document.getElementById("new-exercise");
+      const name = input.value.trim();
+      if (!name) return;
+      const duplicate = state.exercises.some((exercise) => exercise.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+      if (duplicate) {
+        input.setCustomValidity("ეს ვარჯიში სიაში უკვე არის.");
+        input.reportValidity();
+        input.addEventListener("input", () => input.setCustomValidity(""), { once: true });
+        return;
+      }
+      state.exercises.push({ id: createId(), name });
+      input.value = "";
+      saveState();
+      render();
+    });
+
+    render();
+  </script>
 </body>
 </html>
